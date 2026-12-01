@@ -15,6 +15,7 @@ import {
   type ThemeMode,
   type ThemePreference,
 } from './utils/theme';
+import { quantizeSolarBucketMs } from './utils/globeGraphics';
 
 const DEFAULT_PINNED_IDS = ['new-york', 'london', 'tokyo', 'sydney'];
 const STORAGE_KEY_PINS = 'terratime_pinned_cities_v1';
@@ -155,6 +156,14 @@ export function App() {
     [pinnedIds]
   );
 
+  // Quantize map/directory solar updates to 15s intervals during live ticking
+  // so 1Hz digital clock updates never trigger full SVG map re-renders.
+  const mapTimeMs =
+    isLive && !isPlaying
+      ? quantizeSolarBucketMs(currentTime.getTime(), 15000)
+      : currentTime.getTime();
+  const mapTime = useMemo(() => new Date(mapTimeMs), [mapTimeMs]);
+
   const handleChangeThemePreference = useCallback((nextPref: ThemePreference) => {
     setThemePreference(nextPref);
   }, []);
@@ -249,7 +258,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen lg:h-screen flex flex-col bg-slate-50 dark:bg-[#07090E] text-slate-900 dark:text-slate-100 overflow-x-hidden transition-colors duration-150">
+    <div className="min-h-screen lg:h-screen flex flex-col bg-slate-50 dark:bg-[#07090E] text-slate-900 dark:text-slate-100 overflow-x-hidden">
       {/* Top Bar (3-zone contract) */}
       <header className="h-14 shrink-0 bg-white dark:bg-[#0B0F18] border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-3 sm:gap-8">
         <a
@@ -351,7 +360,7 @@ export function App() {
             />
             <WorldMap
               theme={theme}
-              currentTime={currentTime}
+              currentTime={mapTime}
               projectionType={projectionType}
               onProjectionChange={setProjectionType}
               layers={layers}
@@ -380,7 +389,7 @@ export function App() {
 
         {activeTab === 'timezones' && (
           <TimeZoneMatrixView
-            currentTime={currentTime}
+            currentTime={mapTime}
             use24Hour={use24Hour}
             onSelectCityAndOpenMap={handleSelectCityAndOpenMap}
           />
@@ -398,7 +407,7 @@ export function App() {
 
         {activeTab === 'directory' && (
           <CityDirectoryView
-            currentTime={currentTime}
+            currentTime={mapTime}
             use24Hour={use24Hour}
             pinnedIds={pinnedIds}
             onTogglePin={handleTogglePin}

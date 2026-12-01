@@ -11,7 +11,7 @@ import {
   Sunset,
   X,
 } from 'lucide-react';
-import { WORLD_CITIES, type RegionName, type WorldCity } from '../data/cities';
+import { matchesCityQuery, WORLD_CITIES, type RegionName, type WorldCity } from '../data/cities';
 import type { InspectedTarget } from '../types';
 import {
   formatCoords,
@@ -61,15 +61,11 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
   const [regionFilter, setRegionFilter] = useState<'All' | RegionName>('All');
 
   const filteredCities = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
+    if (!q) return [];
     return WORLD_CITIES.filter((c) => {
       if (regionFilter !== 'All' && c.region !== regionFilter) return false;
-      if (!q) return false;
-      return (
-        c.name.toLowerCase().includes(q) ||
-        c.country.toLowerCase().includes(q) ||
-        c.timeZone.toLowerCase().includes(q)
-      );
+      return matchesCityQuery(c, q);
     }).slice(0, 12);
   }, [query, regionFilter]);
 

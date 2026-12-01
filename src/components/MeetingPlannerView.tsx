@@ -13,7 +13,7 @@ import {
   Sunrise,
   X,
 } from 'lucide-react';
-import { WORLD_CITIES, type WorldCity } from '../data/cities';
+import { matchesCityQuery, WORLD_CITIES, type WorldCity } from '../data/cities';
 import {
   formatLocalTime,
   formatUtcOffset,
@@ -139,14 +139,9 @@ export const MeetingPlannerView: React.FC<MeetingPlannerViewProps> = ({
   const pinnedSet = useMemo(() => new Set(pinnedCities.map((c) => c.id)), [pinnedCities]);
 
   const searchSuggestions = useMemo(() => {
-    const q = addQuery.trim().toLowerCase();
-    if (!q) return [];
+    if (!addQuery.trim()) return [];
     return WORLD_CITIES.filter(
-      (c) =>
-        !pinnedSet.has(c.id) &&
-        (c.name.toLowerCase().includes(q) ||
-          c.country.toLowerCase().includes(q) ||
-          c.timeZone.toLowerCase().includes(q))
+      (c) => !pinnedSet.has(c.id) && matchesCityQuery(c, addQuery)
     ).slice(0, 8);
   }, [addQuery, pinnedSet]);
 

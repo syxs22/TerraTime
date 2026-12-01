@@ -8,6 +8,7 @@ import {
   getSolarMetrics,
   getTimeZoneOffsetMinutes,
 } from '../utils/astronomy';
+import { quantizeSolarBucketMs } from '../utils/globeGraphics';
 
 interface TimeZoneMatrixViewProps {
   currentTime: Date;
@@ -20,12 +21,14 @@ export const TimeZoneMatrixView: React.FC<TimeZoneMatrixViewProps> = ({
   use24Hour,
   onSelectCityAndOpenMap,
 }) => {
-  const userOffsetMinutes = useMemo(() => -currentTime.getTimezoneOffset(), [currentTime]);
+  const bucketMs = quantizeSolarBucketMs(currentTime.getTime(), 15000);
+  const bucketTime = useMemo(() => new Date(bucketMs), [bucketMs]);
+  const userOffsetMinutes = useMemo(() => -bucketTime.getTimezoneOffset(), [bucketTime]);
 
   const groups = useMemo(() => {
     const byOffset = new Map<number, WorldCity[]>();
     for (const city of WORLD_CITIES) {
-      const offset = getTimeZoneOffsetMinutes(currentTime, city.timeZone);
+      const offset = getTimeZoneOffsetMinutes(bucketTime, city.timeZone);
       const list = byOffset.get(offset) ?? [];
       list.push(city);
       byOffset.set(offset, list);
@@ -37,7 +40,7 @@ export const TimeZoneMatrixView: React.FC<TimeZoneMatrixViewProps> = ({
         offsetLabel: formatUtcOffset(offsetMinutes),
         cities: cities.sort((a, b) => a.name.localeCompare(b.name)),
       }));
-  }, [currentTime]);
+  }, [bucketTime]);
 
   return (
     <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-[#07090E] p-6">
@@ -82,18 +85,18 @@ export const TimeZoneMatrixView: React.FC<TimeZoneMatrixViewProps> = ({
                       )}
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      {formatLocalDate(currentTime, sample.timeZone)}
+                      {formatLocalDate(bucketTime, sample.timeZone)}
                     </div>
                   </div>
 
                   <div className="font-mono tabular-nums text-xl font-semibold text-slate-900 dark:text-slate-100">
-                    {formatLocalTime(currentTime, sample.timeZone, use24Hour, false)}
+                    {formatLocalTime(bucketTime, sample.timeZone, use24Hour, false)}
                   </div>
                 </div>
 
                 <div className="divide-y divide-slate-200 dark:divide-slate-800/70">
                   {group.cities.map((city) => {
-                    const solar = getSolarMetrics(city.lat, city.lon, currentTime);
+                    const solar = getSolarMetrics(city.lat, city.lon, bucketTime);
                     return (
                       <button
                         key={city.id}

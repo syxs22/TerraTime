@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Bookmark, BookmarkCheck, Moon, Search, Sun, Sunset } from 'lucide-react';
-import { WORLD_CITIES, type RegionName, type WorldCity } from '../data/cities';
+import { matchesCityQuery, WORLD_CITIES, type RegionName, type WorldCity } from '../data/cities';
 import {
   formatLocalTime,
   formatTimeDelta,
@@ -8,6 +8,7 @@ import {
   getSolarMetrics,
   getTimeZoneOffsetMinutes,
 } from '../utils/astronomy';
+import { quantizeSolarBucketMs } from '../utils/globeGraphics';
 
 interface CityDirectoryViewProps {
   currentTime: Date;
@@ -30,23 +31,19 @@ export const CityDirectoryView: React.FC<CityDirectoryViewProps> = ({
   const [region, setRegion] = useState<'All' | RegionName>('All');
   const [sortBy, setSortBy] = useState<'offset' | 'name' | 'solar'>('offset');
 
-  const userOffsetMinutes = useMemo(() => -currentTime.getTimezoneOffset(), [currentTime]);
+  const bucketMs = quantizeSolarBucketMs(currentTime.getTime(), 15000);
+  const bucketTime = useMemo(() => new Date(bucketMs), [bucketMs]);
+  const userOffsetMinutes = useMemo(() => -bucketTime.getTimezoneOffset(), [bucketTime]);
   const pinnedSet = useMemo(() => new Set(pinnedIds), [pinnedIds]);
 
   const rows = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return WORLD_CITIES.filter((c) => {
       if (region !== 'All' && c.region !== region) return false;
-      if (!q) return true;
-      return (
-        c.name.toLowerCase().includes(q) ||
-        c.country.toLowerCase().includes(q) ||
-        c.timeZone.toLowerCase().includes(q)
-      );
+      return matchesCityQuery(c, search);
     })
       .map((city) => {
-        const offsetMinutes = getTimeZoneOffsetMinutes(currentTime, city.timeZone);
-        const solar = getSolarMetrics(city.lat, city.lon, currentTime);
+        const offsetMinutes = getTimeZoneOffsetMinutes(bucketTime, city.timeZone);
+        const solar = getSolarMetrics(city.lat, city.lon, bucketTime);
         return { city, offsetMinutes, solar };
       })
       .sort((a, b) => {
@@ -54,7 +51,7 @@ export const CityDirectoryView: React.FC<CityDirectoryViewProps> = ({
         if (sortBy === 'solar') return b.solar.elevationDeg - a.solar.elevationDeg;
         return a.offsetMinutes - b.offsetMinutes || a.city.name.localeCompare(b.city.name);
       });
-  }, [search, region, sortBy, currentTime]);
+  }, [search, region, sortBy, bucketTime]);
 
   return (
     <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-[#07090E] p-6">
@@ -182,7 +179,7 @@ export const CityDirectoryView: React.FC<CityDirectoryViewProps> = ({
                       {formatUtcOffset(offsetMinutes)}
                     </td>
                     <td className="py-2.5 px-4 font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      {formatLocalTime(currentTime, city.timeZone, use24Hour, false)}
+                      {formatLocalTime(bucketTime, city.timeZone, use24Hour, false)}
                     </td>
                     <td className="py-2.5 px-4 font-mono tabular-nums text-slate-600 dark:text-slate-400">
                       {formatTimeDelta(offsetMinutes - userOffsetMinutes)}
