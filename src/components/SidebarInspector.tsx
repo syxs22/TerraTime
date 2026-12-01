@@ -24,6 +24,7 @@ import {
   getTimeZoneOffsetMinutes,
   type DaylightPhase,
 } from '../utils/astronomy';
+import { formatDayDeltaTag, getDayDelta } from '../utils/planner';
 
 interface SidebarInspectorProps {
   currentTime: Date;
@@ -365,6 +366,12 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
               {pinnedCities.map((city) => {
                 const offset = getTimeZoneOffsetMinutes(currentTime, city.timeZone);
                 const deltaFromInspected = offset - inspectedDetails.offsetMinutes;
+                const referenceTz =
+                  inspected.kind === 'city'
+                    ? inspected.city.timeZone
+                    : inspected.nearestCity.timeZone;
+                const dayDelta = getDayDelta(currentTime, city.timeZone, referenceTz);
+                const dayDeltaTag = formatDayDeltaTag(dayDelta);
                 const solar = getSolarMetrics(city.lat, city.lon, currentTime);
                 const isSelected =
                   inspected.kind === 'city' && inspected.city.id === city.id;
@@ -398,9 +405,16 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
                     </button>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {formatLocalTime(currentTime, city.timeZone, use24Hour, false)}
-                      </span>
+                      <div className="text-right">
+                        <span className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          {formatLocalTime(currentTime, city.timeZone, use24Hour, false)}
+                        </span>
+                        {dayDeltaTag && (
+                          <span className="ml-1 font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                            {dayDeltaTag}
+                          </span>
+                        )}
+                      </div>
                       <button
                         type="button"
                         onClick={() => onTogglePin(city.id)}

@@ -2,7 +2,7 @@ import type { WorldCity } from './data/cities';
 
 export type MapProjectionType = 'equirectangular' | 'naturalEarth' | 'orthographic';
 
-export type ViewTab = 'map' | 'timezones' | 'solar' | 'directory';
+export type ViewTab = 'map' | 'planner' | 'timezones' | 'solar' | 'directory';
 
 export interface MapLayers {
   terminator: boolean;

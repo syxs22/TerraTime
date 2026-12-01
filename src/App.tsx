@@ -7,6 +7,7 @@ import { TimeScrubberBar, type SimSpeed } from './components/TimeScrubberBar';
 import { TimeZoneMatrixView } from './components/TimeZoneMatrixView';
 import { SolarTelemetryView } from './components/SolarTelemetryView';
 import { CityDirectoryView } from './components/CityDirectoryView';
+import { MeetingPlannerView } from './components/MeetingPlannerView';
 
 const DEFAULT_PINNED_IDS = ['new-york', 'london', 'tokyo', 'sydney'];
 const STORAGE_KEY_PINS = 'terratime_pinned_cities_v1';
@@ -209,22 +210,32 @@ export function App() {
     setCurrentTime(new Date());
   }, []);
 
+  const handleSelectSimulatedTime = useCallback((date: Date) => {
+    setIsLive(false);
+    setIsPlaying(false);
+    setCurrentTime(new Date(date));
+  }, []);
+
+  const handleRestoreDefaultPins = useCallback(() => {
+    setPinnedIds(DEFAULT_PINNED_IDS);
+  }, []);
+
   return (
     <div className="min-h-screen lg:h-screen flex flex-col bg-slate-50 dark:bg-[#07090E] text-slate-900 dark:text-slate-100 overflow-x-hidden transition-colors duration-150">
       {/* Top Bar (3-zone contract) */}
-      <header className="h-14 shrink-0 bg-white dark:bg-[#0B0F18] border-b border-slate-200 dark:border-slate-800 px-5 flex items-center justify-between gap-8">
+      <header className="h-14 shrink-0 bg-white dark:bg-[#0B0F18] border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-3 sm:gap-8">
         <a
           href="#map"
           onClick={(e) => {
             e.preventDefault();
             setActiveTab('map');
           }}
-          className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0"
+          className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0"
         >
           TerraTime
         </a>
 
-        <nav className="flex items-center gap-6 text-sm font-medium overflow-x-auto">
+        <nav className="flex items-center gap-3.5 sm:gap-6 text-xs sm:text-sm font-medium overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('map')}
@@ -235,6 +246,17 @@ export function App() {
             }`}
           >
             World Map
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('planner')}
+            className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              activeTab === 'planner'
+                ? 'border-amber-600 dark:border-amber-400 text-slate-950 dark:text-slate-50'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+            }`}
+          >
+            Meeting Planner
           </button>
           <button
             type="button"
@@ -313,6 +335,19 @@ export function App() {
               onSelectCoordinate={handleSelectCoordinate}
             />
           </div>
+        )}
+
+        {activeTab === 'planner' && (
+          <MeetingPlannerView
+            currentTime={currentTime}
+            pinnedCities={pinnedCities}
+            use24Hour={use24Hour}
+            onToggle24Hour={() => setUse24Hour((v) => !v)}
+            onTogglePin={handleTogglePin}
+            onRestoreDefaultPins={handleRestoreDefaultPins}
+            onSelectTime={handleSelectSimulatedTime}
+            onSelectCityAndOpenMap={handleSelectCityAndOpenMap}
+          />
         )}
 
         {activeTab === 'timezones' && (
