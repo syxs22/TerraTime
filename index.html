@@ -22,11 +22,17 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('terratime_theme_v1');
-          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
-          if (theme === 'dark') document.documentElement.classList.add('dark');
+          var pref = localStorage.getItem('terratime_theme_pref_v2');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = pref === 'dark' || (pref !== 'light' && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
         } catch (e) {
-          document.documentElement.classList.add('dark');
+          var fallbackDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', Boolean(fallbackDark));
         }
       })();
     </script>

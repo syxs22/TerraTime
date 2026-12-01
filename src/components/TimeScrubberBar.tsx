@@ -1,11 +1,12 @@
 import React from 'react';
-import { Calendar, Moon, Pause, Play, RotateCcw, Sun } from 'lucide-react';
+import { Calendar, Monitor, Moon, Pause, Play, RotateCcw, Sun } from 'lucide-react';
+import type { ThemePreference } from '../utils/theme';
 
 export type SimSpeed = 900 | 3600 | 21600;
 
 interface TimeScrubberBarProps {
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
+  themePreference: ThemePreference;
+  onChangeThemePreference: (pref: ThemePreference) => void;
   currentTime: Date;
   isLive: boolean;
   isPlaying: boolean;
@@ -25,8 +26,8 @@ const SPEED_OPTIONS: Array<{ value: SimSpeed; label: string }> = [
 ];
 
 export const TimeScrubberBar: React.FC<TimeScrubberBarProps> = ({
-  theme,
-  onToggleTheme,
+  themePreference,
+  onChangeThemePreference,
   currentTime,
   isLive,
   isPlaying,
@@ -150,24 +151,52 @@ export const TimeScrubberBar: React.FC<TimeScrubberBarProps> = ({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 transition-colors whitespace-nowrap shrink-0"
+          <div
+            className="flex items-center gap-0.5 p-0.5 bg-slate-100 dark:bg-[#07090E] border border-slate-200 dark:border-slate-800 rounded-md"
+            role="group"
+            aria-label="Theme preference"
           >
-            {theme === 'dark' ? (
-              <>
-                <Sun className="w-3.5 h-3.5 text-amber-400" />
-                <span>Light</span>
-              </>
-            ) : (
-              <>
-                <Moon className="w-3.5 h-3.5 text-slate-700" />
-                <span>Dark</span>
-              </>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={() => onChangeThemePreference('system')}
+              aria-label="Follow system theme"
+              title="System theme"
+              className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+                themePreference === 'system'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs dark:shadow-none'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <Monitor className="w-3.5 h-3.5" />
+              <span>System</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeThemePreference('light')}
+              aria-label="Light theme"
+              title="Light theme"
+              className={`p-1 rounded transition-colors ${
+                themePreference === 'light'
+                  ? 'bg-white dark:bg-slate-800 text-amber-600 shadow-xs dark:shadow-none'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeThemePreference('dark')}
+              aria-label="Dark theme"
+              title="Dark theme"
+              className={`p-1 rounded transition-colors ${
+                themePreference === 'dark'
+                  ? 'bg-white dark:bg-slate-800 text-cyan-400 shadow-xs dark:shadow-none'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <Moon className="w-3.5 h-3.5" />
+            </button>
+          </div>
 
           {!isLive && (
             <button

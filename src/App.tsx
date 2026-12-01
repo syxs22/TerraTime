@@ -8,12 +8,18 @@ import { TimeZoneMatrixView } from './components/TimeZoneMatrixView';
 import { SolarTelemetryView } from './components/SolarTelemetryView';
 import { CityDirectoryView } from './components/CityDirectoryView';
 import { MeetingPlannerView } from './components/MeetingPlannerView';
+import {
+  parseThemePreference,
+  resolveTheme,
+  STORAGE_KEY_THEME_PREF,
+  type ThemeMode,
+  type ThemePreference,
+} from './utils/theme';
 
 const DEFAULT_PINNED_IDS = ['new-york', 'london', 'tokyo', 'sydney'];
 const STORAGE_KEY_PINS = 'terratime_pinned_cities_v1';
-const STORAGE_KEY_THEME = 'terratime_theme_v1';
 
-export type ThemeMode = 'light' | 'dark';
+export type { ThemeMode, ThemePreference };
 
 function findNearestCity(lat: number, lon: number): WorldCity {
   let best = WORLD_CITIES[0];
@@ -35,15 +41,23 @@ function findNearestCity(lat: number, lon: number): WorldCity {
 }
 
 export function App() {
-  const [theme, setTheme] = useState<ThemeMode>(() => {
+  const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_THEME);
-      if (saved === 'light' || saved === 'dark') return saved;
+      return parseThemePreference(localStorage.getItem(STORAGE_KEY_THEME_PREF));
     } catch {
-      // Ignore storage errors
+      return 'system';
     }
-    return 'dark';
   });
+
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return true;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  const theme: ThemeMode = useMemo(
+    () => resolveTheme(themePreference, systemPrefersDark),
+    [themePreference, systemPrefersDark]
+  );
 
   const [activeTab, setActiveTab] = useState<ViewTab>('map');
   const [projectionType, setProjectionType] = useState<MapProjectionType>('equirectangular');
@@ -80,13 +94,27 @@ export function App() {
   }));
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    setSystemPrefersDark(mediaQuery.matches);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setSystemPrefersDark(event.matches);
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
+
+  useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY_THEME, theme);
+      localStorage.setItem(STORAGE_KEY_THEME_PREF, themePreference);
     } catch {
       // Ignore storage errors
     }
-  }, [theme]);
+  }, [themePreference]);
 
   useEffect(() => {
     try {
@@ -127,8 +155,8 @@ export function App() {
     [pinnedIds]
   );
 
-  const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const handleChangeThemePreference = useCallback((nextPref: ThemePreference) => {
+    setThemePreference(nextPref);
   }, []);
 
   const handleToggleLayer = useCallback((layer: keyof MapLayers) => {
@@ -381,8 +409,8 @@ export function App() {
 
       {/* Bottom Time Simulation & Scrubber Bar + Theme & GitHub Attribution */}
       <TimeScrubberBar
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
+        themePreference={themePreference}
+        onChangeThemePreference={handleChangeThemePreference}
         currentTime={currentTime}
         isLive={isLive}
         isPlaying={isPlaying}
