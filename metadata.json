@@ -1,0 +1,5 @@
+{
+  "name": "TerraTime",
+  "description": "Interactive world map to explore real-time local times across countries and cities, visualize global time zones, and track how day and night move across Earth.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TerraTime — Real-Time World Map, Time Zones & Solar Day/Night</title>
+    <meta
+      name="description"
+      content="Interactive world map to explore real-time local times across countries and cities, visualize global time zones, and track how day and night move across Earth."
+    />
+    <meta property="og:title" content="TerraTime — Real-Time World Map, Time Zones & Solar Day/Night" />
+    <meta
+      property="og:description"
+      content="Interactive world map to explore real-time local times across countries and cities, visualize global time zones, and track how day and night move across Earth."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('terratime_theme_v1');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          if (theme === 'dark') document.documentElement.classList.add('dark');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 dark:bg-[#07090E] text-slate-900 dark:text-slate-100 antialiased selection:bg-cyan-500/25 selection:text-slate-900 dark:selection:text-cyan-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

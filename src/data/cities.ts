@@ -1,0 +1,110 @@
+export type RegionName = 'Americas' | 'Europe' | 'Africa' | 'Asia' | 'Oceania';
+
+export interface WorldCity {
+  id: string;
+  name: string;
+  country: string;
+  region: RegionName;
+  timeZone: string;
+  lat: number;
+  lon: number;
+  isMajor?: boolean;
+}
+
+export const WORLD_CITIES: WorldCity[] = [
+  // Americas
+  { id: 'honolulu', name: 'Honolulu', country: 'United States', region: 'Americas', timeZone: 'Pacific/Honolulu', lat: 21.3069, lon: -157.8583, isMajor: true },
+  { id: 'anchorage', name: 'Anchorage', country: 'United States', region: 'Americas', timeZone: 'America/Anchorage', lat: 61.2181, lon: -149.9003, isMajor: true },
+  { id: 'vancouver', name: 'Vancouver', country: 'Canada', region: 'Americas', timeZone: 'America/Vancouver', lat: 49.2827, lon: -123.1207 },
+  { id: 'san-francisco', name: 'San Francisco', country: 'United States', region: 'Americas', timeZone: 'America/Los_Angeles', lat: 37.7749, lon: -122.4194, isMajor: true },
+  { id: 'los-angeles', name: 'Los Angeles', country: 'United States', region: 'Americas', timeZone: 'America/Los_Angeles', lat: 34.0522, lon: -118.2437 },
+  { id: 'phoenix', name: 'Phoenix', country: 'United States', region: 'Americas', timeZone: 'America/Phoenix', lat: 33.4484, lon: -112.0740 },
+  { id: 'denver', name: 'Denver', country: 'United States', region: 'Americas', timeZone: 'America/Denver', lat: 39.7392, lon: -104.9903, isMajor: true },
+  { id: 'mexico-city', name: 'Mexico City', country: 'Mexico', region: 'Americas', timeZone: 'America/Mexico_City', lat: 19.4326, lon: -99.1332, isMajor: true },
+  { id: 'chicago', name: 'Chicago', country: 'United States', region: 'Americas', timeZone: 'America/Chicago', lat: 41.8781, lon: -87.6298, isMajor: true },
+  { id: 'bogota', name: 'Bogota', country: 'Colombia', region: 'Americas', timeZone: 'America/Bogota', lat: 4.7110, lon: -74.0721 },
+  { id: 'lima', name: 'Lima', country: 'Peru', region: 'Americas', timeZone: 'America/Lima', lat: -12.0464, lon: -77.0428, isMajor: true },
+  { id: 'toronto', name: 'Toronto', country: 'Canada', region: 'Americas', timeZone: 'America/Toronto', lat: 43.6532, lon: -79.3832 },
+  { id: 'new-york', name: 'New York', country: 'United States', region: 'Americas', timeZone: 'America/New_York', lat: 40.7128, lon: -74.0060, isMajor: true },
+  { id: 'caracas', name: 'Caracas', country: 'Venezuela', region: 'Americas', timeZone: 'America/Caracas', lat: 10.4806, lon: -66.9036 },
+  { id: 'santiago', name: 'Santiago', country: 'Chile', region: 'Americas', timeZone: 'America/Santiago', lat: -33.4489, lon: -70.6693, isMajor: true },
+  { id: 'halifax', name: 'Halifax', country: 'Canada', region: 'Americas', timeZone: 'America/Halifax', lat: 44.6488, lon: -63.5752 },
+  { id: 'st-johns', name: "St. John's", country: 'Canada', region: 'Americas', timeZone: 'America/St_Johns', lat: 47.5615, lon: -52.7126 },
+  { id: 'buenos-aires', name: 'Buenos Aires', country: 'Argentina', region: 'Americas', timeZone: 'America/Argentina/Buenos_Aires', lat: -34.6037, lon: -58.3816, isMajor: true },
+  { id: 'sao-paulo', name: 'Sao Paulo', country: 'Brazil', region: 'Americas', timeZone: 'America/Sao_Paulo', lat: -23.5505, lon: -46.6333, isMajor: true },
+  { id: 'nuuk', name: 'Nuuk', country: 'Greenland', region: 'Americas', timeZone: 'America/Nuuk', lat: 64.1814, lon: -51.6941 },
+
+  // Europe
+  { id: 'reykjavik', name: 'Reykjavik', country: 'Iceland', region: 'Europe', timeZone: 'Atlantic/Reykjavik', lat: 64.1466, lon: -21.9426, isMajor: true },
+  { id: 'lisbon', name: 'Lisbon', country: 'Portugal', region: 'Europe', timeZone: 'Europe/Lisbon', lat: 38.7223, lon: -9.1393 },
+  { id: 'dublin', name: 'Dublin', country: 'Ireland', region: 'Europe', timeZone: 'Europe/Dublin', lat: 53.3498, lon: -6.2603 },
+  { id: 'london', name: 'London', country: 'United Kingdom', region: 'Europe', timeZone: 'Europe/London', lat: 51.5074, lon: -0.1278, isMajor: true },
+  { id: 'madrid', name: 'Madrid', country: 'Spain', region: 'Europe', timeZone: 'Europe/Madrid', lat: 40.4168, lon: -3.7038 },
+  { id: 'paris', name: 'Paris', country: 'France', region: 'Europe', timeZone: 'Europe/Paris', lat: 48.8566, lon: 2.3522, isMajor: true },
+  { id: 'amsterdam', name: 'Amsterdam', country: 'Netherlands', region: 'Europe', timeZone: 'Europe/Amsterdam', lat: 52.3676, lon: 4.9041 },
+  { id: 'zurich', name: 'Zurich', country: 'Switzerland', region: 'Europe', timeZone: 'Europe/Zurich', lat: 47.3769, lon: 8.5417 },
+  { id: 'berlin', name: 'Berlin', country: 'Germany', region: 'Europe', timeZone: 'Europe/Berlin', lat: 52.5200, lon: 13.4050, isMajor: true },
+  { id: 'rome', name: 'Rome', country: 'Italy', region: 'Europe', timeZone: 'Europe/Rome', lat: 41.9028, lon: 12.4964 },
+  { id: 'stockholm', name: 'Stockholm', country: 'Sweden', region: 'Europe', timeZone: 'Europe/Stockholm', lat: 59.3293, lon: 18.0686 },
+  { id: 'warsaw', name: 'Warsaw', country: 'Poland', region: 'Europe', timeZone: 'Europe/Warsaw', lat: 52.2297, lon: 21.0122 },
+  { id: 'athens', name: 'Athens', country: 'Greece', region: 'Europe', timeZone: 'Europe/Athens', lat: 37.9838, lon: 23.7275, isMajor: true },
+  { id: 'helsinki', name: 'Helsinki', country: 'Finland', region: 'Europe', timeZone: 'Europe/Helsinki', lat: 60.1699, lon: 24.9384 },
+  { id: 'kyiv', name: 'Kyiv', country: 'Ukraine', region: 'Europe', timeZone: 'Europe/Kyiv', lat: 50.4501, lon: 30.5234 },
+  { id: 'istanbul', name: 'Istanbul', country: 'Turkey', region: 'Europe', timeZone: 'Europe/Istanbul', lat: 41.0082, lon: 28.9784, isMajor: true },
+  { id: 'moscow', name: 'Moscow', country: 'Russia', region: 'Europe', timeZone: 'Europe/Moscow', lat: 55.7558, lon: 37.6173, isMajor: true },
+
+  // Africa
+  { id: 'praia', name: 'Praia', country: 'Cabo Verde', region: 'Africa', timeZone: 'Atlantic/Cape_Verde', lat: 14.9330, lon: -23.5133 },
+  { id: 'dakar', name: 'Dakar', country: 'Senegal', region: 'Africa', timeZone: 'Africa/Dakar', lat: 14.7167, lon: -17.4677 },
+  { id: 'casablanca', name: 'Casablanca', country: 'Morocco', region: 'Africa', timeZone: 'Africa/Casablanca', lat: 33.5731, lon: -7.5898, isMajor: true },
+  { id: 'accra', name: 'Accra', country: 'Ghana', region: 'Africa', timeZone: 'Africa/Accra', lat: 5.6037, lon: -0.1870 },
+  { id: 'lagos', name: 'Lagos', country: 'Nigeria', region: 'Africa', timeZone: 'Africa/Lagos', lat: 6.5244, lon: 3.3792, isMajor: true },
+  { id: 'tunis', name: 'Tunis', country: 'Tunisia', region: 'Africa', timeZone: 'Africa/Tunis', lat: 36.8065, lon: 10.1815 },
+  { id: 'cairo', name: 'Cairo', country: 'Egypt', region: 'Africa', timeZone: 'Africa/Cairo', lat: 30.0444, lon: 31.2357, isMajor: true },
+  { id: 'johannesburg', name: 'Johannesburg', country: 'South Africa', region: 'Africa', timeZone: 'Africa/Johannesburg', lat: -26.2041, lon: 28.0473, isMajor: true },
+  { id: 'cape-town', name: 'Cape Town', country: 'South Africa', region: 'Africa', timeZone: 'Africa/Johannesburg', lat: -33.9249, lon: 18.4241 },
+  { id: 'nairobi', name: 'Nairobi', country: 'Kenya', region: 'Africa', timeZone: 'Africa/Nairobi', lat: -1.2921, lon: 36.8219, isMajor: true },
+  { id: 'addis-ababa', name: 'Addis Ababa', country: 'Ethiopia', region: 'Africa', timeZone: 'Africa/Addis_Ababa', lat: 9.0320, lon: 38.7469 },
+  { id: 'port-louis', name: 'Port Louis', country: 'Mauritius', region: 'Africa', timeZone: 'Indian/Mauritius', lat: -20.1609, lon: 57.5012 },
+
+  // Asia
+  { id: 'riyadh', name: 'Riyadh', country: 'Saudi Arabia', region: 'Asia', timeZone: 'Asia/Riyadh', lat: 24.7136, lon: 46.6753 },
+  { id: 'tehran', name: 'Tehran', country: 'Iran', region: 'Asia', timeZone: 'Asia/Tehran', lat: 35.6892, lon: 51.3890, isMajor: true },
+  { id: 'dubai', name: 'Dubai', country: 'United Arab Emirates', region: 'Asia', timeZone: 'Asia/Dubai', lat: 25.2048, lon: 55.2708, isMajor: true },
+  { id: 'baku', name: 'Baku', country: 'Azerbaijan', region: 'Asia', timeZone: 'Asia/Baku', lat: 40.4093, lon: 49.8671 },
+  { id: 'kabul', name: 'Kabul', country: 'Afghanistan', region: 'Asia', timeZone: 'Asia/Kabul', lat: 34.5553, lon: 69.2075 },
+  { id: 'karachi', name: 'Karachi', country: 'Pakistan', region: 'Asia', timeZone: 'Asia/Karachi', lat: 24.8607, lon: 67.0011, isMajor: true },
+  { id: 'tashkent', name: 'Tashkent', country: 'Uzbekistan', region: 'Asia', timeZone: 'Asia/Tashkent', lat: 41.2995, lon: 69.2401 },
+  { id: 'new-delhi', name: 'New Delhi', country: 'India', region: 'Asia', timeZone: 'Asia/Kolkata', lat: 28.6139, lon: 77.2090, isMajor: true },
+  { id: 'mumbai', name: 'Mumbai', country: 'India', region: 'Asia', timeZone: 'Asia/Kolkata', lat: 19.0760, lon: 72.8777 },
+  { id: 'colombo', name: 'Colombo', country: 'Sri Lanka', region: 'Asia', timeZone: 'Asia/Colombo', lat: 6.9271, lon: 79.8612 },
+  { id: 'kathmandu', name: 'Kathmandu', country: 'Nepal', region: 'Asia', timeZone: 'Asia/Kathmandu', lat: 27.7172, lon: 85.3240, isMajor: true },
+  { id: 'dhaka', name: 'Dhaka', country: 'Bangladesh', region: 'Asia', timeZone: 'Asia/Dhaka', lat: 23.8103, lon: 90.4125 },
+  { id: 'yangon', name: 'Yangon', country: 'Myanmar', region: 'Asia', timeZone: 'Asia/Yangon', lat: 16.8661, lon: 96.1951 },
+  { id: 'bangkok', name: 'Bangkok', country: 'Thailand', region: 'Asia', timeZone: 'Asia/Bangkok', lat: 13.7563, lon: 100.5018, isMajor: true },
+  { id: 'jakarta', name: 'Jakarta', country: 'Indonesia', region: 'Asia', timeZone: 'Asia/Jakarta', lat: -6.2088, lon: 106.8456, isMajor: true },
+  { id: 'ho-chi-minh', name: 'Ho Chi Minh City', country: 'Vietnam', region: 'Asia', timeZone: 'Asia/Ho_Chi_Minh', lat: 10.8231, lon: 106.6297 },
+  { id: 'singapore', name: 'Singapore', country: 'Singapore', region: 'Asia', timeZone: 'Asia/Singapore', lat: 1.3521, lon: 103.8198, isMajor: true },
+  { id: 'kuala-lumpur', name: 'Kuala Lumpur', country: 'Malaysia', region: 'Asia', timeZone: 'Asia/Kuala_Lumpur', lat: 3.1390, lon: 101.6869 },
+  { id: 'hong-kong', name: 'Hong Kong', country: 'China', region: 'Asia', timeZone: 'Asia/Hong_Kong', lat: 22.3193, lon: 114.1694 },
+  { id: 'beijing', name: 'Beijing', country: 'China', region: 'Asia', timeZone: 'Asia/Shanghai', lat: 39.9042, lon: 116.4074, isMajor: true },
+  { id: 'shanghai', name: 'Shanghai', country: 'China', region: 'Asia', timeZone: 'Asia/Shanghai', lat: 31.2304, lon: 121.4737 },
+  { id: 'taipei', name: 'Taipei', country: 'Taiwan', region: 'Asia', timeZone: 'Asia/Taipei', lat: 25.0330, lon: 121.5654 },
+  { id: 'manila', name: 'Manila', country: 'Philippines', region: 'Asia', timeZone: 'Asia/Manila', lat: 14.5995, lon: 120.9842 },
+  { id: 'seoul', name: 'Seoul', country: 'South Korea', region: 'Asia', timeZone: 'Asia/Seoul', lat: 37.5665, lon: 126.9780, isMajor: true },
+  { id: 'tokyo', name: 'Tokyo', country: 'Japan', region: 'Asia', timeZone: 'Asia/Tokyo', lat: 35.6762, lon: 139.6503, isMajor: true },
+  { id: 'vladivostok', name: 'Vladivostok', country: 'Russia', region: 'Asia', timeZone: 'Asia/Vladivostok', lat: 43.1155, lon: 131.8855 },
+
+  // Oceania
+  { id: 'perth', name: 'Perth', country: 'Australia', region: 'Oceania', timeZone: 'Australia/Perth', lat: -31.9505, lon: 115.8605, isMajor: true },
+  { id: 'darwin', name: 'Darwin', country: 'Australia', region: 'Oceania', timeZone: 'Australia/Darwin', lat: -12.4634, lon: 130.8456 },
+  { id: 'adelaide', name: 'Adelaide', country: 'Australia', region: 'Oceania', timeZone: 'Australia/Adelaide', lat: -34.9285, lon: 138.6007 },
+  { id: 'sydney', name: 'Sydney', country: 'Australia', region: 'Oceania', timeZone: 'Australia/Sydney', lat: -33.8688, lon: 151.2093, isMajor: true },
+  { id: 'melbourne', name: 'Melbourne', country: 'Australia', region: 'Oceania', timeZone: 'Australia/Melbourne', lat: -37.8136, lon: 144.9631 },
+  { id: 'port-moresby', name: 'Port Moresby', country: 'Papua New Guinea', region: 'Oceania', timeZone: 'Pacific/Port_Moresby', lat: -9.4438, lon: 147.1803 },
+  { id: 'suva', name: 'Suva', country: 'Fiji', region: 'Oceania', timeZone: 'Pacific/Fiji', lat: -18.1416, lon: 178.4419 },
+  { id: 'auckland', name: 'Auckland', country: 'New Zealand', region: 'Oceania', timeZone: 'Pacific/Auckland', lat: -36.8485, lon: 174.7633, isMajor: true },
+  { id: 'apia', name: 'Apia', country: 'Samoa', region: 'Oceania', timeZone: 'Pacific/Apia', lat: -13.8507, lon: -171.7514 },
+  { id: 'pago-pago', name: 'Pago Pago', country: 'American Samoa', region: 'Oceania', timeZone: 'Pacific/Pago_Pago', lat: -14.2756, lon: -170.7020 },
+  { id: 'kiritimati', name: 'Kiritimati', country: 'Kiribati', region: 'Oceania', timeZone: 'Pacific/Kiritimati', lat: 1.8721, lon: -157.4278, isMajor: true },
+];
