@@ -28,6 +28,7 @@ import {
   type AvailabilityBand,
   type WorkHoursConfig,
 } from '../utils/planner';
+import { quantizeSolarBucketMs } from '../utils/globeGraphics';
 
 interface MeetingPlannerViewProps {
   currentTime: Date;
@@ -91,7 +92,7 @@ function BandTextLabel({ band }: { band: AvailabilityBand }) {
   );
 }
 
-export const MeetingPlannerView: React.FC<MeetingPlannerViewProps> = ({
+export const MeetingPlannerView: React.FC<MeetingPlannerViewProps> = React.memo(({
   currentTime,
   pinnedCities,
   use24Hour,
@@ -110,6 +111,9 @@ export const MeetingPlannerView: React.FC<MeetingPlannerViewProps> = ({
   const [addQuery, setAddQuery] = useState('');
   const [copied, setCopied] = useState(false);
 
+  const plannerTimeMs = quantizeSolarBucketMs(currentTime.getTime(), 60000);
+  const plannerTime = useMemo(() => new Date(plannerTimeMs), [plannerTimeMs]);
+
   const activePreset = useMemo(
     () => WORK_PRESETS.find((p) => p.id === workPresetId) ?? WORK_PRESETS[1],
     [workPresetId]
@@ -126,12 +130,12 @@ export const MeetingPlannerView: React.FC<MeetingPlannerViewProps> = ({
       buildPlannerGrid(
         pinnedCities,
         referenceTimeZone,
-        currentTime,
+        plannerTime,
         minuteOffset,
         activePreset.config,
         use24Hour
       ),
-    [pinnedCities, referenceTimeZone, currentTime, minuteOffset, activePreset, use24Hour]
+    [pinnedCities, referenceTimeZone, plannerTime, minuteOffset, activePreset, use24Hour]
   );
 
   const activeColumn = grid.columns[grid.activeColumnIndex] ?? grid.columns[0];
@@ -158,20 +162,20 @@ export const MeetingPlannerView: React.FC<MeetingPlannerViewProps> = ({
   }, [grid.columns, pinnedCities.length]);
 
   const selectedEndDate = useMemo(
-    () => new Date(currentTime.getTime() + durationMin * 60000),
-    [currentTime, durationMin]
+    () => new Date(plannerTime.getTime() + durationMin * 60000),
+    [plannerTime, durationMin]
   );
 
   const inviteText = useMemo(
     () =>
       formatMeetingInviteText(
         pinnedCities,
-        currentTime,
+        plannerTime,
         durationMin,
         referenceTimeZone,
         use24Hour
       ),
-    [pinnedCities, currentTime, durationMin, referenceTimeZone, use24Hour]
+    [pinnedCities, plannerTime, durationMin, referenceTimeZone, use24Hour]
   );
 
   const handleCopyInvite = async () => {
@@ -786,4 +790,5 @@ export const MeetingPlannerView: React.FC<MeetingPlannerViewProps> = ({
       </div>
     </div>
   );
-};
+});
+MeetingPlannerView.displayName = 'MeetingPlannerView';

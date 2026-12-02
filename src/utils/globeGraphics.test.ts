@@ -7,6 +7,7 @@ import {
   computeStageFitTransform,
   computeSunLightDirection,
   findCountryAtPoint,
+  findNearestCityAtPoint,
   generateStarfield,
   quantizeSolarBucketMs,
   selectVisibleCityLabels,
@@ -124,4 +125,13 @@ test('selectVisibleCityLabels hides overlapping lower-priority labels while keep
   assert.equal(visible.has('tokyo'), true);
 });
 
-
+test('findNearestCityAtPoint returns closest city within radius and favors higher priority near ties', () => {
+  const cities = [
+    { city: 'Newark', x: 202, y: 150, priority: 1 },
+    { city: 'New York', x: 205, y: 150, priority: 3 },
+    { city: 'Boston', x: 240, y: 135, priority: 1 },
+  ];
+  assert.equal(findNearestCityAtPoint(cities, 203, 150, 11), 'New York');
+  assert.equal(findNearestCityAtPoint(cities, 241, 136, 11), 'Boston');
+  assert.equal(findNearestCityAtPoint(cities, 400, 400, 11), null);
+});

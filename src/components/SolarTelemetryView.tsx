@@ -7,6 +7,7 @@ import {
   getSolarMetrics,
   getSubsolarPoint,
 } from '../utils/astronomy';
+import { quantizeSolarBucketMs } from '../utils/globeGraphics';
 
 interface SolarTelemetryViewProps {
   theme: 'light' | 'dark';
@@ -26,7 +27,7 @@ const LATITUDE_STATIONS = [
   { label: 'Antarctic Circle (South)', lat: -66.56, lon: -64.05 },
 ];
 
-export const SolarTelemetryView: React.FC<SolarTelemetryViewProps> = ({
+export const SolarTelemetryView: React.FC<SolarTelemetryViewProps> = React.memo(({
   theme,
   currentTime,
   use24Hour,
@@ -34,23 +35,29 @@ export const SolarTelemetryView: React.FC<SolarTelemetryViewProps> = ({
   onSelectCityAndOpenMap,
 }) => {
   const isDark = theme === 'dark';
-  const subsolar = useMemo(() => getSubsolarPoint(currentTime), [currentTime]);
+  const bucketMs = quantizeSolarBucketMs(currentTime.getTime(), 15000);
+  const bucketTime = useMemo(() => new Date(bucketMs), [bucketMs]);
+  const curveBucketMs = quantizeSolarBucketMs(currentTime.getTime(), 300000);
+  const curveTime = useMemo(() => new Date(curveBucketMs), [curveBucketMs]);
+
+  const subsolar = useMemo(() => getSubsolarPoint(bucketTime), [bucketTime]);
 
   const latitudeCurve = useMemo(() => {
+    const curveSub = getSubsolarPoint(curveTime);
     const pts: Array<{ lat: number; dayHours: number }> = [];
     for (let lat = -85; lat <= 85; lat += 5) {
-      const m = getSolarMetrics(lat, 0, currentTime);
+      const m = getSolarMetrics(lat, 0, curveTime, curveSub);
       pts.push({ lat, dayHours: m.dayLengthHours });
     }
     return pts;
-  }, [currentTime]);
+  }, [curveTime]);
 
   const citySolarSummary = useMemo(() => {
     let daylightCount = 0;
     let twilightCount = 0;
     let nightCount = 0;
     const rows = WORLD_CITIES.map((city) => {
-      const metrics = getSolarMetrics(city.lat, city.lon, currentTime);
+      const metrics = getSolarMetrics(city.lat, city.lon, bucketTime, subsolar);
       if (metrics.phase === 'Daylight') daylightCount += 1;
       else if (metrics.phase === 'Night') nightCount += 1;
       else twilightCount += 1;
@@ -64,7 +71,7 @@ export const SolarTelemetryView: React.FC<SolarTelemetryViewProps> = ({
       highestSun: [...rows].sort((a, b) => b.metrics.elevationDeg - a.metrics.elevationDeg).slice(0, 6),
       twilightCities: rows.filter((r) => r.metrics.phase !== 'Daylight' && r.metrics.phase !== 'Night'),
     };
-  }, [currentTime]);
+  }, [bucketTime, subsolar]);
 
   const chartW = 680;
   const chartH = 220;
@@ -274,7 +281,7 @@ export const SolarTelemetryView: React.FC<SolarTelemetryViewProps> = ({
             </div>
             <div className="divide-y divide-slate-200 dark:divide-slate-800/80">
               {LATITUDE_STATIONS.map((st) => {
-                const m = getSolarMetrics(st.lat, st.lon, currentTime);
+                const m = getSolarMetrics(st.lat, st.lon, bucketTime, subsolar);
                 const hrs = Math.floor(m.dayLengthHours);
                 const mins = Math.round((m.dayLengthHours - hrs) * 60);
                 return (
@@ -386,4 +393,5 @@ export const SolarTelemetryView: React.FC<SolarTelemetryViewProps> = ({
       </div>
     </div>
   );
-};
+});
+SolarTelemetryView.displayName = 'SolarTelemetryView';

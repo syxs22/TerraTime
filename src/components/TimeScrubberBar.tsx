@@ -25,7 +25,7 @@ const SPEED_OPTIONS: Array<{ value: SimSpeed; label: string }> = [
   { value: 21600, label: '6h/s' },
 ];
 
-export const TimeScrubberBar: React.FC<TimeScrubberBarProps> = ({
+export const TimeScrubberBar: React.FC<TimeScrubberBarProps> = React.memo(({
   themePreference,
   onChangeThemePreference,
   currentTime,
@@ -225,4 +225,5 @@ export const TimeScrubberBar: React.FC<TimeScrubberBarProps> = ({
       </div>
     </footer>
   );
-};
+});
+TimeScrubberBar.displayName = 'TimeScrubberBar';

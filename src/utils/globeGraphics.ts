@@ -258,4 +258,39 @@ export function selectVisibleCityLabels(candidates: LabelCandidate[]): Set<strin
   return visibleIds;
 }
 
+export interface ProjectedCityHit<T = unknown> {
+  city: T;
+  x: number;
+  y: number;
+  priority: number;
+}
 
+/**
+ * Finds the nearest projected city marker within `maxRadiusPx` of a logical map point `(x, y)`.
+ * Higher-priority markers (selected/pinned) win ties cleanly within the hit radius.
+ */
+export function findNearestCityAtPoint<T>(
+  projected: Array<ProjectedCityHit<T>>,
+  x: number,
+  y: number,
+  maxRadiusPx = 11
+): T | null {
+  const maxDistSq = maxRadiusPx * maxRadiusPx;
+  let best: ProjectedCityHit<T> | null = null;
+  let bestScore = Infinity;
+
+  for (let i = 0; i < projected.length; i++) {
+    const item = projected[i];
+    const dx = item.x - x;
+    const dy = item.y - y;
+    const distSq = dx * dx + dy * dy;
+    if (distSq > maxDistSq) continue;
+    const score = distSq - item.priority * 6;
+    if (score < bestScore) {
+      bestScore = score;
+      best = item;
+    }
+  }
+
+  return best ? best.city : null;
+}

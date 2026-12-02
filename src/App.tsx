@@ -135,18 +135,23 @@ export function App() {
     }
 
     if (isPlaying) {
-      let last = performance.now();
+      let lastStep = performance.now();
+      let lastEmit = lastStep;
       let rafId = 0;
+      const emitIntervalMs = activeTab === 'map' ? 48 : 80;
       const tick = (now: number) => {
-        const dtSec = Math.min(0.1, (now - last) / 1000);
-        last = now;
-        setCurrentTime((prev) => new Date(prev.getTime() + dtSec * simSpeed * 1000));
+        if (now - lastEmit >= emitIntervalMs) {
+          const dtSec = Math.min(0.25, (now - lastStep) / 1000);
+          lastStep = now;
+          lastEmit = now;
+          setCurrentTime((prev) => new Date(prev.getTime() + dtSec * simSpeed * 1000));
+        }
         rafId = window.requestAnimationFrame(tick);
       };
       rafId = window.requestAnimationFrame(tick);
       return () => window.cancelAnimationFrame(rafId);
     }
-  }, [isLive, isPlaying, simSpeed]);
+  }, [isLive, isPlaying, simSpeed, activeTab]);
 
   const pinnedCities = useMemo(
     () =>
@@ -368,6 +373,7 @@ export function App() {
               inspected={inspected}
               pinnedIds={pinnedIds}
               use24Hour={use24Hour}
+              isPlaying={isPlaying}
               onSelectCity={handleSelectCity}
               onSelectCoordinate={handleSelectCoordinate}
             />
@@ -376,7 +382,7 @@ export function App() {
 
         {activeTab === 'planner' && (
           <MeetingPlannerView
-            currentTime={currentTime}
+            currentTime={mapTime}
             pinnedCities={pinnedCities}
             use24Hour={use24Hour}
             onToggle24Hour={() => setUse24Hour((v) => !v)}
@@ -398,7 +404,7 @@ export function App() {
         {activeTab === 'solar' && (
           <SolarTelemetryView
             theme={theme}
-            currentTime={currentTime}
+            currentTime={mapTime}
             use24Hour={use24Hour}
             onPresetSeason={handlePresetSeason}
             onSelectCityAndOpenMap={handleSelectCityAndOpenMap}

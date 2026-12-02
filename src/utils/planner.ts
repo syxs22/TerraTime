@@ -76,36 +76,61 @@ export interface PlannerGrid {
 
 const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const localPartsFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function getLocalPartsFormatter(timeZone: string): Intl.DateTimeFormat {
+  let fmt = localPartsFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    localPartsFormatters.set(timeZone, fmt);
+  }
+  return fmt;
+}
 
 /**
  * Extracts calendar and clock parts in a target IANA time zone.
  */
 export function getLocalDateTimeParts(date: Date, timeZone: string): LocalDateTimeParts {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).formatToParts(date);
+  const parts = getLocalPartsFormatter(timeZone).formatToParts(date);
 
-  const map: Record<string, number> = {};
-  for (const p of parts) {
-    if (p.type !== 'literal') {
-      map[p.type] = Number(p.value);
+  let year = 0;
+  let month = 1;
+  let day = 1;
+  let hour = 0;
+  let minute = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    switch (p.type) {
+      case 'year':
+        year = Number(p.value);
+        break;
+      case 'month':
+        month = Number(p.value);
+        break;
+      case 'day':
+        day = Number(p.value);
+        break;
+      case 'hour':
+        hour = Number(p.value);
+        break;
+      case 'minute':
+        minute = Number(p.value);
+        break;
     }
   }
+  if (hour === 24) hour = 0;
 
-  const year = map.year;
-  const month = map.month;
-  const day = map.day;
-  const hour = map.hour === 24 ? 0 : map.hour;
-  const minute = map.minute;
-
-  const utcForDay = new Date(Date.UTC(year, month - 1, day));
-  const dayEpoch = Math.floor(utcForDay.getTime() / 86400000);
+  const utcMs = Date.UTC(year, month - 1, day);
+  const utcForDay = new Date(utcMs);
+  const dayEpoch = Math.floor(utcMs / 86400000);
 
   return {
     year,

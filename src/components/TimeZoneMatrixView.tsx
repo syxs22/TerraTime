@@ -6,6 +6,7 @@ import {
   formatLocalTime,
   formatUtcOffset,
   getSolarMetrics,
+  getSubsolarPoint,
   getTimeZoneOffsetMinutes,
 } from '../utils/astronomy';
 import { quantizeSolarBucketMs } from '../utils/globeGraphics';
@@ -16,7 +17,7 @@ interface TimeZoneMatrixViewProps {
   onSelectCityAndOpenMap: (city: WorldCity) => void;
 }
 
-export const TimeZoneMatrixView: React.FC<TimeZoneMatrixViewProps> = ({
+export const TimeZoneMatrixView: React.FC<TimeZoneMatrixViewProps> = React.memo(({
   currentTime,
   use24Hour,
   onSelectCityAndOpenMap,
@@ -26,19 +27,21 @@ export const TimeZoneMatrixView: React.FC<TimeZoneMatrixViewProps> = ({
   const userOffsetMinutes = useMemo(() => -bucketTime.getTimezoneOffset(), [bucketTime]);
 
   const groups = useMemo(() => {
-    const byOffset = new Map<number, WorldCity[]>();
+    const subsolar = getSubsolarPoint(bucketTime);
+    const byOffset = new Map<number, Array<{ city: WorldCity; phase: ReturnType<typeof getSolarMetrics>['phase'] }>>();
     for (const city of WORLD_CITIES) {
       const offset = getTimeZoneOffsetMinutes(bucketTime, city.timeZone);
+      const solar = getSolarMetrics(city.lat, city.lon, bucketTime, subsolar);
       const list = byOffset.get(offset) ?? [];
-      list.push(city);
+      list.push({ city, phase: solar.phase });
       byOffset.set(offset, list);
     }
     return Array.from(byOffset.entries())
       .sort((a, b) => a[0] - b[0])
-      .map(([offsetMinutes, cities]) => ({
+      .map(([offsetMinutes, items]) => ({
         offsetMinutes,
         offsetLabel: formatUtcOffset(offsetMinutes),
-        cities: cities.sort((a, b) => a.name.localeCompare(b.name)),
+        items: items.sort((a, b) => a.city.name.localeCompare(b.city.name)),
       }));
   }, [bucketTime]);
 
@@ -61,7 +64,7 @@ export const TimeZoneMatrixView: React.FC<TimeZoneMatrixViewProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {groups.map((group) => {
-            const sample = group.cities[0];
+            const sample = group.items[0].city;
             const isUserZone = group.offsetMinutes === userOffsetMinutes;
             return (
               <div
@@ -95,43 +98,40 @@ export const TimeZoneMatrixView: React.FC<TimeZoneMatrixViewProps> = ({
                 </div>
 
                 <div className="divide-y divide-slate-200 dark:divide-slate-800/70">
-                  {group.cities.map((city) => {
-                    const solar = getSolarMetrics(city.lat, city.lon, bucketTime);
-                    return (
-                      <button
-                        key={city.id}
-                        type="button"
-                        onClick={() => onSelectCityAndOpenMap(city)}
-                        className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
-                            {city.name}
-                          </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            {city.country} · {city.timeZone}
-                          </div>
+                  {group.items.map(({ city, phase }) => (
+                    <button
+                      key={city.id}
+                      type="button"
+                      onClick={() => onSelectCityAndOpenMap(city)}
+                      className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
+                          {city.name}
                         </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {city.country} · {city.timeZone}
+                        </div>
+                      </div>
 
-                        <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 shrink-0">
-                          {solar.phase === 'Daylight' ? (
-                            <Sun className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                          ) : solar.phase === 'Night' ? (
-                            <Moon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                          ) : (
-                            <Sunset className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />
-                          )}
-                          <span>
-                            {solar.phase === 'Daylight'
-                              ? 'Day'
-                              : solar.phase === 'Night'
-                                ? 'Night'
-                                : 'Twilight'}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 shrink-0">
+                        {phase === 'Daylight' ? (
+                          <Sun className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                        ) : phase === 'Night' ? (
+                          <Moon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                        ) : (
+                          <Sunset className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />
+                        )}
+                        <span>
+                          {phase === 'Daylight'
+                            ? 'Day'
+                            : phase === 'Night'
+                              ? 'Night'
+                              : 'Twilight'}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
                 </div>
               </div>
             );
@@ -140,4 +140,5 @@ export const TimeZoneMatrixView: React.FC<TimeZoneMatrixViewProps> = ({
       </div>
     </div>
   );
-};
+});
+TimeZoneMatrixView.displayName = 'TimeZoneMatrixView';

@@ -48,7 +48,7 @@ function PhaseGlyph({ phase }: { phase: DaylightPhase }) {
   return <Moon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />;
 }
 
-export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
+export const SidebarInspector: React.FC<SidebarInspectorProps> = React.memo(({
   currentTime,
   inspected,
   pinnedCities,
@@ -429,4 +429,5 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
       </div>
     </aside>
   );
-};
+});
+SidebarInspector.displayName = 'SidebarInspector';

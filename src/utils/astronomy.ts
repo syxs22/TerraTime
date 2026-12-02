@@ -39,11 +39,30 @@ export function toJulianDate(date: Date): number {
   return date.getTime() / 86400000 + 2440587.5;
 }
 
+const offsetPartsFormatters = new Map<string, Intl.DateTimeFormat>();
+const localTimeFormatters = new Map<string, Intl.DateTimeFormat>();
+const localDateFormatters = new Map<string, Intl.DateTimeFormat>();
+const UTC_DATE_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+let lastSubsolarMs = NaN;
+let lastSubsolarPoint: SubsolarPoint | null = null;
+
 /**
  * Computes the subsolar latitude (solar declination) and longitude
  * for a given UTC Date using NOAA / astronomical low-precision formulas (~0.01 deg accuracy).
  */
 export function getSubsolarPoint(date: Date): SubsolarPoint {
+  const ms = date.getTime();
+  if (ms === lastSubsolarMs && lastSubsolarPoint !== null) {
+    return lastSubsolarPoint;
+  }
+
   const jd = toJulianDate(date);
   const n = jd - 2451545.0; // Days since J2000.0
   const T = n / 36525.0;
@@ -96,12 +115,15 @@ export function getSubsolarPoint(date: Date): SubsolarPoint {
   const trueSolarTimeMin = utcMinutes + equationOfTimeMin;
   const lon = normalizeLon((720 - trueSolarTimeMin) / 4);
 
-  return {
+  const result: SubsolarPoint = {
     lat: declinationDeg,
     lon,
     declinationDeg,
     equationOfTimeMin,
   };
+  lastSubsolarMs = ms;
+  lastSubsolarPoint = result;
+  return result;
 }
 
 /**
@@ -117,8 +139,13 @@ export function getAntisolarPoint(subsolar: SubsolarPoint): { lat: number; lon: 
 /**
  * Computes solar elevation, azimuth, daylight phase, and sunrise/sunset for any coordinate and UTC date.
  */
-export function getSolarMetrics(lat: number, lon: number, date: Date): SolarMetrics {
-  const subsolar = getSubsolarPoint(date);
+export function getSolarMetrics(
+  lat: number,
+  lon: number,
+  date: Date,
+  precomputedSubsolar?: SubsolarPoint
+): SolarMetrics {
+  const subsolar = precomputedSubsolar ?? getSubsolarPoint(date);
   const latRad = lat * DEG2RAD;
   const decRad = subsolar.declinationDeg * DEG2RAD;
   const hourAngleDeg = normalizeLon(lon - subsolar.lon);
@@ -196,29 +223,61 @@ export function getSolarMetrics(lat: number, lon: number, date: Date): SolarMetr
   };
 }
 
+function getOffsetPartsFormatter(timeZone: string): Intl.DateTimeFormat {
+  let fmt = offsetPartsFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    offsetPartsFormatters.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
 /**
  * Returns the exact UTC offset in minutes for a given IANA timeZone at a specific Date.
  */
 export function getTimeZoneOffsetMinutes(date: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).formatToParts(date);
+  const parts = getOffsetPartsFormatter(timeZone).formatToParts(date);
 
-  const map: Record<string, number> = {};
-  for (const p of parts) {
-    if (p.type !== 'literal') {
-      map[p.type] = Number(p.value);
+  let year = 0;
+  let month = 1;
+  let day = 1;
+  let hour = 0;
+  let minute = 0;
+  let second = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    switch (p.type) {
+      case 'year':
+        year = Number(p.value);
+        break;
+      case 'month':
+        month = Number(p.value);
+        break;
+      case 'day':
+        day = Number(p.value);
+        break;
+      case 'hour':
+        hour = Number(p.value);
+        break;
+      case 'minute':
+        minute = Number(p.value);
+        break;
+      case 'second':
+        second = Number(p.value);
+        break;
     }
   }
-  const h = map.hour === 24 ? 0 : map.hour;
-  const asUtc = Date.UTC(map.year, map.month - 1, map.day, h, map.minute, map.second);
+  if (hour === 24) hour = 0;
+  const asUtc = Date.UTC(year, month - 1, day, hour, minute, second);
   const utcSec = Math.floor(date.getTime() / 1000) * 1000;
   return Math.round((asUtc - utcSec) / 60000);
 }
@@ -248,23 +307,34 @@ export function formatLocalTime(
   use24Hour = true,
   includeSeconds = true
 ): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    timeZone,
-    hour: '2-digit',
-    minute: '2-digit',
-    ...(includeSeconds ? { second: '2-digit' } : {}),
-    hour12: !use24Hour,
-  }).format(date);
+  const key = `${timeZone}|${use24Hour ? 1 : 0}|${includeSeconds ? 1 : 0}`;
+  let fmt = localTimeFormatters.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      ...(includeSeconds ? { second: '2-digit' } : {}),
+      hour12: !use24Hour,
+    });
+    localTimeFormatters.set(key, fmt);
+  }
+  return fmt.format(date);
 }
 
 export function formatLocalDate(date: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(date);
+  let fmt = localDateFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    localDateFormatters.set(timeZone, fmt);
+  }
+  return fmt.format(date);
 }
 
 /**
@@ -294,13 +364,7 @@ export function formatFixedOffsetTime(
       : `${String(h12).padStart(2, '0')}:${mins} ${suffix}`;
   }
 
-  const dateLabel = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'UTC',
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(shifted);
+  const dateLabel = UTC_DATE_FORMATTER.format(shifted);
 
   return { time, dateLabel };
 }

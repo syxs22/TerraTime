@@ -6,6 +6,7 @@ import {
   formatTimeDelta,
   formatUtcOffset,
   getSolarMetrics,
+  getSubsolarPoint,
   getTimeZoneOffsetMinutes,
 } from '../utils/astronomy';
 import { quantizeSolarBucketMs } from '../utils/globeGraphics';
@@ -20,7 +21,7 @@ interface CityDirectoryViewProps {
 
 const REGIONS: Array<'All' | RegionName> = ['All', 'Americas', 'Europe', 'Africa', 'Asia', 'Oceania'];
 
-export const CityDirectoryView: React.FC<CityDirectoryViewProps> = ({
+export const CityDirectoryView: React.FC<CityDirectoryViewProps> = React.memo(({
   currentTime,
   use24Hour,
   pinnedIds,
@@ -37,13 +38,14 @@ export const CityDirectoryView: React.FC<CityDirectoryViewProps> = ({
   const pinnedSet = useMemo(() => new Set(pinnedIds), [pinnedIds]);
 
   const rows = useMemo(() => {
+    const subsolar = getSubsolarPoint(bucketTime);
     return WORLD_CITIES.filter((c) => {
       if (region !== 'All' && c.region !== region) return false;
       return matchesCityQuery(c, search);
     })
       .map((city) => {
         const offsetMinutes = getTimeZoneOffsetMinutes(bucketTime, city.timeZone);
-        const solar = getSolarMetrics(city.lat, city.lon, bucketTime);
+        const solar = getSolarMetrics(city.lat, city.lon, bucketTime, subsolar);
         return { city, offsetMinutes, solar };
       })
       .sort((a, b) => {
@@ -235,4 +237,5 @@ export const CityDirectoryView: React.FC<CityDirectoryViewProps> = ({
       </div>
     </div>
   );
-};
+});
+CityDirectoryView.displayName = 'CityDirectoryView';
